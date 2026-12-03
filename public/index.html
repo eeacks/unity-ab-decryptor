@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.min.js" integrity="sha512-ykZ1QQr0Jy/4ZkvKuqWn4iF3lqPZyij9iRv6sGqLRdTPkY69YX6+7wvVGmsdBbiIfN/8OdsI7HABjvEok6ZopQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" integrity="sha512-jnSuA4Ss2PkkikSOLtYs8BlYIeeIK1h99ty4YfvRPAlzr377vr3CXDb7sb7eEEBYjDtcYj+AjBH3FLv5uSJuXg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+		<title>UABD - eeacks.cc</title>
+		<style>
+			.fsloader {
+				position: absolute;
+				left: 0;
+				top: 0;
+				width: 100%;
+				height: 100%;
+				background-color: rgba(0, 0, 0, 0.575);
+				
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				flex-direction: column;
+			}
+			
+			
+			.luxury-text {
+				font-weight: bold;
+				font-family: 'Segoe UI', sans-serif;
+				background: linear-gradient(
+					120deg,
+					#000 0%,
+					#222 20%,
+					#d4af37 40%,
+					#000 60%,
+					#d4af37 80%,
+					#000 100%
+				);
+				background-size: 200% auto;
+				color: transparent;
+				background-clip: text;
+				-webkit-background-clip: text;
+				-webkit-text-fill-color: transparent;
+
+				animation: shimmer 4s infinite ease-in-out, float 6s infinite ease-in-out;
+				text-shadow: 0 0 5px #d4af37aa, 0 0 10px #000000;
+			}
+
+			@keyframes shimmer {
+				0% {
+					background-position: 200% 0;
+				}
+				100% {
+					background-position: -200% 0;
+				}
+			}
+
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<h1>Unity AssetBundle Decrytor (experimental)</h1>
+			<h5>By <span class="luxury-text">eeacks.cc</span></h5>
+			<h5>DO NOT USE FOR DECRYPT VRCHAT CACHE, ITS VIOLATION OF VRCHAT TOS, WE ARE NOT RESPONSIBLE FOR THIS PURPOSE</h5>
+			<hr>
+			<form id="decrypt-form" action="/decrypt" method="POST" enctype="multipart/form-data">
+				<h5>1. Encrypted AssetBundle</h5>
+				<span>Upload Unity Engine Cache file named '__data'</p>
+				<input type="file" name="file" />
+				<hr>
+				<h5>2. Specified key encoded in Base64</h5>
+				<p>Where to have key? don't ask me</p>
+				<textarea name="key" rows="1" cols="55" placeholder="key in base64"></textarea><br/><br/>
+				<hr>
+				<h5>3. Decrypt!</h5>
+				<button class="btn btn-outline-primary" type="submit">Decrypt</button>
+			</form><br>
+			<pre style="margin-top: 2rem; white-space: pre-wrap;" rows="7" cols="70">
+Note:
+1. If you have waited longer than 4 mins, it means failed, either the key is wrong or exceed the cpu limit, refresh and try again.
+			</pre>
+			<h3>changelog:</h3>
+			<pre id="cl">
+
+			</pre>
+			<!-- <h4><a href="https://t.me/eeacks_cc" target="_blank">Telegram Channel</a></h4> -->
+			<h4><a href="https://donate.eeacks.cc" target="_blank">Donate</a></h4>
+			
+			<div id="loading-spinner" style="display: none;">
+				<div class="fsloader">
+					<div class="spinner-border text-primary"></div>
+					<p style="margin-top: 15px;">Processing...</p>
+				</div>
+			</div>
+		</div>
+		
+		<script>
+			fetch('changelog.txt').then((v) => v.text().then(t => $('#cl').text(t)))
+
+			$(function () {
+					$('#decrypt-form').on('submit', async function (e) {
+						e.preventDefault();
+
+						$('#loading-spinner').fadeIn();
+
+						const form = this;
+						const formData = new FormData(form);
+
+						const res = await fetch($(form).attr('action'), {
+							method: $(form).attr('method'),
+							body: formData,
+							signal: AbortSignal.timeout(180000) // 3mins is longer enough for large file
+						})
+						$('#loading-spinner').fadeOut();
+						if(!res || !res.ok)
+						{
+							alert('Decrypt failed\nReason:' + await res.text());
+							return;
+						}
+
+						const blob = await res.blob();
+						const cd = res.headers.get('Content-Disposition');
+						const match = cd && cd.match(/filename="(.+?)"/);
+						const filename = match ? match[1] : 'unnamed.vrca';
+
+						const url = URL.createObjectURL(blob);
+						const a = document.createElement('a');
+						a.href = url;
+						a.download = filename;
+						a.click();
+						a.remove();
+						URL.revokeObjectURL(url);
+					});
+				});
+		</script>
+	</body>
+</html>

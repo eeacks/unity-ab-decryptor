@@ -1,0 +1,3 @@
+2025-07-10:
+Fixed decryption failure error while should be success(compress detection failure)
+Fixed typo
